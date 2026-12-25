@@ -120,5 +120,19 @@
                 </plugins>
             </build>
         </profile>
+        <profile>
+            <id>c-ldf-testserver</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-jar-plugin</artifactId>
+                        <configuration>
+                            <outputDirectory>C:\Users\Clemens\Desktop\ohbtest\plugins</outputDirectory>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
 </project>
