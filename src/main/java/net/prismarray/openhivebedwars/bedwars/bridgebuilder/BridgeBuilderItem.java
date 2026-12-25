@@ -2,7 +2,7 @@ package net.prismarray.openhivebedwars.bedwars.bridgebuilder;
 
 import net.minecraft.server.v1_8_R3.NBTTagByte;
 import net.minecraft.server.v1_8_R3.NBTTagCompound;
-import net.prismarray.openhivebedwars.gui.InventoryGUICustomHead;
+import net.prismarray.openhivebedwars.gui.components.InventoryGUICustomHead;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.craftbukkit.v1_8_R3.inventory.CraftItemStack;
@@ -13,6 +13,7 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class BridgeBuilderItem extends InventoryGUICustomHead {
 
@@ -23,15 +24,19 @@ public class BridgeBuilderItem extends InventoryGUICustomHead {
     private final Material blockType;
 
     public BridgeBuilderItem(Material blockType, int remainingBlocks) {
-        this(blockType, remainingBlocks, (byte) 0);
+        this(blockType, remainingBlocks, (byte) 0, 1);
     }
 
     public BridgeBuilderItem(Material blockType, int remainingBlocks, byte blockTypeData) {
+        this(blockType, remainingBlocks, blockTypeData, 1);
+    }
+
+    public BridgeBuilderItem(Material blockType, int remainingBlocks, byte blockTypeData, int amount) {
         super(
                 getURLForMaterial(blockType, blockTypeData),
-                1,
+                amount,
                 String.format(NAMING_FORMAT, getBridgeBuilderNameFromMaterial(blockType, blockTypeData), remainingBlocks),
-                new String[]{
+                Stream.of(
                         "",
                         ChatColor.GRAY + "Builds a bridge in the",
                         ChatColor.GRAY + "direction you were looking.",
@@ -44,7 +49,7 @@ public class BridgeBuilderItem extends InventoryGUICustomHead {
                         "",
                         ChatColor.AQUA + "" + ChatColor.BOLD + "Blocks left",
                         ChatColor.GRAY + String.valueOf(remainingBlocks)
-                }
+                ).collect(Collectors.toList())
         );
 
         this.remainingBlocks = remainingBlocks;

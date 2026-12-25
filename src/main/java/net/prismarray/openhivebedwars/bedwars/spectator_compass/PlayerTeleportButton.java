@@ -3,13 +3,16 @@ package net.prismarray.openhivebedwars.bedwars.spectator_compass;
 import net.prismarray.openhivebedwars.OpenHiveBedwars;
 import net.prismarray.openhivebedwars.bedwars.PlayerStatusManager;
 import net.prismarray.openhivebedwars.bedwars.PlayerStatusManager.PlayerStatus;
-import net.prismarray.openhivebedwars.gui.InventoryGUIActionHandler;
-import net.prismarray.openhivebedwars.gui.InventoryGUIActionListener;
-import net.prismarray.openhivebedwars.gui.InventoryGUIBase;
-import net.prismarray.openhivebedwars.gui.InventoryGUIPlayerHead;
+import net.prismarray.openhivebedwars.gui.actions.InventoryGUIActionHandler;
+import net.prismarray.openhivebedwars.gui.actions.InventoryGUIActionListener;
+import net.prismarray.openhivebedwars.gui.components.InventoryGUIBase;
+import net.prismarray.openhivebedwars.gui.components.InventoryGUIPlayerHead;
 import net.prismarray.openhivebedwars.gui.actions.InventoryGUIClickAction;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class PlayerTeleportButton extends InventoryGUIPlayerHead {
 
@@ -21,7 +24,9 @@ public class PlayerTeleportButton extends InventoryGUIPlayerHead {
                 teleportTarget.getName(),
                 1,
                 teleportTarget.getDisplayName(),
-                new String[]{String.format("Teleport yourself to §2%s§r.", teleportTarget.getDisplayName())}
+                Stream.of( // ToDo: change this to actual lore
+                        String.format("Teleport yourself to §2%s§r.", teleportTarget.getDisplayName())
+                ).collect(Collectors.toList())
         );
 
         addActionListenerToContainingInventory(new InventoryGUIActionListener() {

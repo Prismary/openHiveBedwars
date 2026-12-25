@@ -1,0 +1,10 @@
+baseclass: "InventoryGUIFramed"
+locked: true
+# ToDo: Find actual title (and frame color)
+title: "Traps"
+size: 54
+frame_color: "PINK"
+cancel_button: true
+previous_button_destination: "npc-items-root"
+# ToDo: Find contents
+contents:

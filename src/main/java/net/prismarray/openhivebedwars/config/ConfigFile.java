@@ -1,17 +1,20 @@
 package net.prismarray.openhivebedwars.config;
 
 import dev.dejvokep.boostedyaml.YamlDocument;
+import net.prismarray.openhivebedwars.util.Currency;
 import net.prismarray.openhivebedwars.util.Mode;
+import org.bukkit.DyeColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Villager;
+import org.bukkit.inventory.ItemFlag;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -69,7 +72,6 @@ public abstract class ConfigFile {
      * can not be compensated by omissions or default values.
      */
     protected abstract void parseAndValidateConfig(YamlDocument yamlContent) throws ConfigValidationException;
-
 
     public static String parseString(String input) {
 
@@ -155,6 +157,10 @@ public abstract class ConfigFile {
 
     public static Material parseMaterial(String input) throws ConfigValidationException {
 
+        if (Objects.isNull(input)) {
+            throw new ConfigValidationException("Could not parse null input to material.");
+        }
+
         Material material = Material.getMaterial(input.toUpperCase());
 
         if (Objects.isNull(material)) {
@@ -162,6 +168,30 @@ public abstract class ConfigFile {
         }
 
         return material;
+    }
+
+    public static DyeColor parseDyeColor(String input) throws ConfigValidationException {
+
+        if (Objects.isNull(input)) {
+            throw new ConfigValidationException("Could not parse null input to dye color.");
+        }
+
+        DyeColor dyeColor;
+        try {
+            dyeColor = DyeColor.valueOf(input.toUpperCase());
+        } catch (IllegalArgumentException ignored) {
+            throw new ConfigValidationException("Could not parse material '" + input + "'.");
+        }
+
+        return dyeColor;
+    }
+
+    public static DyeColor parseDyeColorOrDefault(String input, DyeColor def) {
+        try {
+            return parseDyeColor(input);
+        } catch (ConfigValidationException ignored) {
+            return def;
+        }
     }
 
     public static Set<Material> parseMaterialSet(List<String> input) throws ConfigValidationException {
@@ -212,6 +242,10 @@ public abstract class ConfigFile {
 
     private static EntityType parseEntityType(String input) {
 
+        if (Objects.isNull(input)) {
+            throw new ConfigValidationException("Could not parse null input to entity type.");
+        }
+
         EntityType entityType;
         try {
             entityType = EntityType.valueOf(input.toUpperCase());
@@ -221,5 +255,89 @@ public abstract class ConfigFile {
         }
 
         return entityType;
+    }
+
+    public static Villager.Profession parseVillagerProfession(String input) {
+
+        if (Objects.isNull(input)) {
+            //throw new ConfigValidationException("Could not parse null input to entity type.");
+            return null;
+        }
+
+        Villager.Profession profession;
+        try {
+            profession = Villager.Profession.valueOf(input.toUpperCase());
+
+        } catch (IllegalArgumentException e) {
+            throw new ConfigValidationException("Could not parse villager profession type '" + input + "'.");
+        }
+
+        return profession;
+    }
+
+    public static Set<ItemFlag> parseItemFlagSet(List<String> input) {
+
+        if (Objects.isNull(input)) {
+            return new HashSet<>();
+        }
+
+        return input.stream().map(ConfigFile::parseItemFlag).collect(Collectors.toSet());
+    }
+
+    private static ItemFlag parseItemFlag(String input) {
+
+        if (Objects.isNull(input)) {
+            throw new ConfigValidationException("Could not parse null input to item flag.");
+        }
+
+        try {
+            return ItemFlag.valueOf(input.toUpperCase());
+        } catch (IllegalArgumentException ignored) {
+            throw new ConfigValidationException("Could not parse item flag type '" + input + "'");
+        }
+    }
+
+    public static Currency parseCurrency(String input) {
+
+        if (Objects.isNull(input)) {
+            throw new ConfigValidationException("Could not parse null input to currency.");
+        }
+
+        try {
+            return Currency.valueOf(input.toUpperCase());
+        } catch (IllegalArgumentException ignored) {
+            throw new ConfigValidationException("Could not parse currency type '" + input + "'");
+        }
+    }
+
+    public static Map<Enchantment, Integer> parseEnchantmentMap(List<String> input) {
+
+        if (Objects.isNull(input)) {
+            return new HashMap<>();
+        }
+
+        return input.stream().collect(Collectors.toMap(
+                s -> parseEnchantment(s.split(",")[0]),
+                s -> {
+                    try {
+                        return Integer.parseInt(s.split(",")[1]);
+                    } catch (ArrayIndexOutOfBoundsException ignored) {
+                        return 1;
+                    } catch (NumberFormatException ignored) {
+                        throw new ConfigValidationException("Could not parse enchantment level specifier '" + s.split(",")[1] + "'. Must be an integer.");
+                    }
+                }
+        ));
+    }
+
+    public static Enchantment parseEnchantment(String input) {
+
+        Enchantment enchantment = Enchantment.getByName(input);
+
+        if (Objects.isNull(enchantment)) {
+            throw new ConfigValidationException("Could not parse enchantment name '" + input + "'");
+        }
+
+        return enchantment;
     }
 }

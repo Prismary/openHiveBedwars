@@ -1,16 +1,21 @@
 package net.prismarray.openhivebedwars;
 
 import net.prismarray.openhivebedwars.bedwars.Game;
+import net.prismarray.openhivebedwars.gui.defaultGUIs.EnchanterRootGUI;
 import net.prismarray.openhivebedwars.commands.gui.CommandGUI;
 import net.prismarray.openhivebedwars.commands.openhivebedwars.CommandOpenHiveBedwars;
 import net.prismarray.openhivebedwars.commands.team.CommandTeam;
 import net.prismarray.openhivebedwars.commands.vote.CommandVote;
 import net.prismarray.openhivebedwars.config.Config;
 import net.prismarray.openhivebedwars.config.ConfigValidationException;
+import net.prismarray.openhivebedwars.config.InventoryGUIConfig;
 import net.prismarray.openhivebedwars.config.LobbyConfig;
-import net.prismarray.openhivebedwars.config.MapManager;
+import net.prismarray.openhivebedwars.gui.defaultGUIs.EnchanterSelectedGUI;
+import net.prismarray.openhivebedwars.maps.MapManager;
 import net.prismarray.openhivebedwars.enchantments.InventoryGUIDummyEnchantment;
 import net.prismarray.openhivebedwars.events.*;
+import net.prismarray.openhivebedwars.gui.InventoryGUIManager;
+import net.prismarray.openhivebedwars.util.FileUtils;
 import org.bukkit.command.defaults.EnchantCommand;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.event.HandlerList;
@@ -21,6 +26,8 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 public final class OpenHiveBedwars extends JavaPlugin {
 
@@ -39,6 +46,7 @@ public final class OpenHiveBedwars extends JavaPlugin {
 
     @Override
     public void onEnable() {
+
         initializeConfig();
         initializeLobbyConfig();
         initializeMapManager();
@@ -46,6 +54,8 @@ public final class OpenHiveBedwars extends JavaPlugin {
         registerCommands();
         registerEvents();
         registerEnchantments();
+
+        initializeInventoryGUIs();
 
         Game.startup(config.getMode());
     }
@@ -86,6 +96,68 @@ public final class OpenHiveBedwars extends JavaPlugin {
         }
     }
 
+    private void initializeInventoryGUIs() {
+
+        this.getLogger().info("Registering default inventory GUIs...");
+
+        InventoryGUIManager.registerInventoryGUIFactory("npc-enchanter-root", c -> new EnchanterRootGUI(c));
+        InventoryGUIManager.registerInventoryGUIFactory("npc-enchanter-selected", c -> new EnchanterSelectedGUI(c));
+
+
+        this.getLogger().info("Attempting to read configuration files in GUI directory...");
+
+        File GUIDirectory = new File(OpenHiveBedwars.getInstance().getDataFolder(), "gui");
+
+        if (FileUtils.createDirIfNonexistent(GUIDirectory)) {
+            InventoryGUIManager.createSampleConfig(GUIDirectory);
+        }
+
+        File[] configFiles = FileUtils.getYMLFilesInDirectory(GUIDirectory);
+
+        if (Objects.isNull(configFiles) || configFiles.length < 1) {
+            getLogger().warning(
+                    "Could not find any GUI configuration files in '" + GUIDirectory.getPath() + "'."
+            );
+            return;
+        }
+
+        String files = Arrays.stream(configFiles).map(File::getName).collect(Collectors.joining(", "));
+        OpenHiveBedwars.getInstance().getLogger().info(
+                "Found the following GUI config files in directory '" + GUIDirectory.getPath() + "': " + files
+        );
+
+        List<InventoryGUIConfig> GUIconfigs = Arrays.stream(configFiles)
+                .map(f -> new InventoryGUIConfig(this.getLogger(), f))
+                .collect(Collectors.toList());
+
+        GUIconfigs.forEach(config -> {
+            try {
+                OpenHiveBedwars.getInstance().getLogger().info(
+                        "Attempting to load GUI '" + config.getGUIIdentifier() + "'..."
+                );
+                config.loadConfig();
+                InventoryGUIManager.registerInventoryGUIFactory(config.getGUIIdentifier(), config.getInventoryGUIFactroy());
+
+                OpenHiveBedwars.getInstance().getLogger().info(
+                        "Successfully loaded GUI '" + config.getGUIIdentifier() + "'..."
+                );
+
+            } catch (IOException | ConfigValidationException e) {
+                this.getLogger().warning(String.format("Failed to load GUI config '%s'. Skipping...", config.getGUIIdentifier()));
+                this.getLogger().warning("Error message: " + e.getMessage());
+            }
+        });
+
+        for (String key : new String[]{"npc-items-root", "npc-upgrades-root", "npc-enchanter-root", "npc-specialist-root"}) {
+            if (!InventoryGUIManager.hasInventoryGUI(key)) {
+                this.getLogger().warning(String.format(
+                        "InventoryGUIManager is missing an entry for key '%s' after initialization. This key is " +
+                                "required by most standard maps and should be provided.", key
+                ));
+            }
+        }
+    }
+
     private void initializeMapManager() {
 
         MapManager.loadMaps(config.getMode());
@@ -122,6 +194,12 @@ public final class OpenHiveBedwars extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new EvtLeavesDecay(), this);
         getServer().getPluginManager().registerEvents(new EvtTeamChest(), this);
         getServer().getPluginManager().registerEvents(new EvtSpectatorCompass(), this);
+        getServer().getPluginManager().registerEvents(new EvtInstantTNT(), this);
+        getServer().getPluginManager().registerEvents(new EvtBedBlockPlace(), this);
+        getServer().getPluginManager().registerEvents(new EvtPersonalDog(), this);
+        getServer().getPluginManager().registerEvents(new EvtPoisonCure(), this);
+        getServer().getPluginManager().registerEvents(new EvtTeamGolem(), this);
+        getServer().getPluginManager().registerEvents(new EvtCustomTabLayout(), this);
     }
 
     @SuppressWarnings({"deprecation", "unchecked"})

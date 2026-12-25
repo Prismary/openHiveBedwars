@@ -1,0 +1,49 @@
+baseclass: "InventoryGUIFramed"
+locked: true
+title: "Item Shop"
+size: 54
+frame_color: "PURPLE"
+cancel_button: true
+contents:
+  19:
+    baseclass: "CategorySelector"
+    destinationGUI: "npc-items-blocks"
+    material: "STONE"
+    damage: 6
+    name: "§a§lBlocks"
+    lore:
+      - "§7Buy blocks to bridge, build and"
+      - "§7protect your bed!"
+  21:
+    baseclass: "CategorySelector"
+    destinationGUI: "npc-items-armor"
+    material: "IRON_CHESTPLATE"
+    damage: 0
+    name: "§c§lArmor"
+    lore:
+      - "§7Be prepared when you encounter"
+      - "§7your evil enemies!"
+  23:
+    baseclass: "CategorySelector"
+    destinationGUI: "npc-items-weapons"
+    material: "IRON_SWORD"
+    damage: 0
+    name: "§b§lWeapons & Tools"
+    lore:
+      - "§7A choice of weapons and tools"
+      - "§7to use in your fights!"
+  25:
+    baseclass: "CategorySelector"
+    destinationGUI: "npc-items-traps"
+    material: "WOOD_PLATE"
+    damage: 0
+    name: "§d§lTraps"
+    lore:
+      - "§7An arsenal of traps and gimmicks"
+      - "§7to trick your opponents!"
+  39:
+    baseclass: "FavouriteSlot"
+  40:
+    baseclass: "FavouriteSlot"
+  41:
+    baseclass: "FavouriteSlot"
